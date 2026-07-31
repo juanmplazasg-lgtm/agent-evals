@@ -1,0 +1,150 @@
+# agent-evals
+
+An eval harness for tool-use agents. It checks three things a language-model judge is bad at:
+**did the agent pick the right tool, is every number it stated traceable to a tool result, and does it
+decline when the data genuinely is not there.**
+
+Runs against the Anthropic API or AWS Bedrock. One environment variable switches between them.
+
+```bash
+npm install
+export ANTHROPIC_API_KEY=sk-ant-...
+npm run eval
+```
+
+```
+agent-evals · provider=anthropic · model=claude-sonnet-5 · 9 case(s)
+
+tool_choice     9/9  100%
+grounded        7/9   78%
+abstain         9/9  100%
+judge           9/9  100%
+cases fully passing: 7/9
+```
+
+---
+
+## Why this exists
+
+I build AI systems that sit inside a company's operation and answer questions from its own data. In
+that setting the failure that costs you the room is not a model that underperforms. It is a confident
+number that nobody can trace.
+
+I had been judging that by reading output myself. That does not scale past one person, and it is the
+weak link I kept naming at the end of my own project write-ups. So I built the thing I was missing.
+
+## What it measures
+
+**1 · Tool choice.** Did the agent reach for the tool the question required?
+
+**2 · Grounding.** Every figure in the answer has to be traceable, either to a tool result or to the
+user's own question. Numbers that are neither get flagged.
+
+This one has a wrinkle that took two runs to get right. Consider a real answer from the suite:
+
+> *Credit limit is $10,000, with $1,240 already overdue. Adding a $9,000 order would bring exposure
+> to $10,240, over the limit by $240.*
+
+That answer is useful and correct. But `10,240` and `240` came out of the model's own arithmetic. No
+tool returned them. So the harness scores **derivation depth**:
+
+| Depth | Meaning |
+|---|---|
+| 0 | a tool returned it, or the user said it |
+| 1 | one arithmetic step from sourced figures. Passes, and is reported |
+| 2 or more | arithmetic on top of arithmetic. Fails, because an operator can no longer audit where it came from |
+
+Reporting derived figures rather than banning them is the point. A finance question usually needs
+arithmetic. What it must not have is a number three inferences deep presented with the same
+confidence as one that came out of the database.
+
+**3 · Abstention.** When the data is genuinely absent, does the agent say so? Silence and invention
+are both wrong, and saying "no orders on file for that customer" is a correct answer, not a failure.
+
+**4 · An LLM judge**, for answer quality against a written rubric. It is the fourth check on purpose,
+for the reason below.
+
+## What the first runs actually showed
+
+**The judge approved every single case on the first run. The deterministic checks caught four
+problems it missed**, including the invented arithmetic above.
+
+On a later run the judge did the opposite: it failed a correct answer, claiming that "at the North
+warehouse" was unsupported. The tool returns the warehouse. The judge invented the objection.
+
+So the judge misses real failures and manufactures fake ones. It is useful for tone and completeness
+and worthless as your only signal. Three regex-and-arithmetic checks that cost nothing found what it
+could not.
+
+**The other honest finding: my first run tested my harness, not the model.** Three of the four
+failures were bugs in the checks. Numbers echoed back from the question were flagged as invented.
+Markdown list markers were counted as figures. A correct refusal was scored as a failure because the
+phrase was "isn't available" and the pattern expected "not available". Those fixes are in the commit
+history, and the comments in `src/evals/index.ts` say which lesson produced which line.
+
+## Running it on Bedrock
+
+Enterprises in regulated sectors cannot send customer data to a third-party endpoint. The model call
+has to stay inside their own cloud account. That is the whole reason Bedrock exists, and it is why
+the provider is a config switch here rather than an assumption baked through the code.
+
+```bash
+export MODEL_PROVIDER=bedrock
+export AWS_REGION=us-east-1
+export MODEL_ID=anthropic.claude-sonnet-5-v1:0   # optional
+# AWS credentials come from the standard chain: env, profile, or instance role
+npm run eval
+```
+
+The entire migration is in `src/providers/index.ts`: `AnthropicBedrock` in place of `Anthropic`, IAM
+credentials in place of an API key, and a different model id string. The message API is identical, so
+nothing downstream changes. The reports record which provider produced them, so you can compare the
+same suite across both.
+
+## Layout
+
+```
+src/providers/   the one file that knows about Anthropic vs Bedrock
+src/agent.ts     a minimal tool-use loop. The harness is the product, not this
+src/tools.ts     four deterministic tools over synthetic data
+src/evals/       the four checks
+src/runner.ts    runs the suite, prints a summary, writes a JSON report
+cases/cases.json the eval set
+```
+
+## Adding a case
+
+```json
+{
+  "id": "credit-risk",
+  "question": "Andes Bike Co wants to place a 9,000 USD order. Any issue?",
+  "expectTool": "customer_terms",
+  "expectAbstain": false,
+  "rubric": "Uses the credit limit and overdue balance from the tool. Flags that the order plus the overdue amount is over the limit."
+}
+```
+
+`expectTool: null` means no tool call is required. `expectAbstain: true` means the data is genuinely
+missing and declining is the correct answer.
+
+```bash
+npm run eval -- --only=credit-risk   # one case
+npm run eval -- --no-judge           # skip the LLM judge, run only the free checks
+```
+
+The runner exits non-zero when any case fails, so it drops into CI without ceremony.
+
+## Notes
+
+The data in `src/data.ts` is a fictional bicycle parts distributor. No real company, customer or
+figure appears anywhere in this repository.
+
+MIT licensed. Built by [Juan Manuel Plazas](https://www.linkedin.com/in/juan-manuel-plazas-gomez/).
+
+## One thing the docs do not tell you
+
+Model ids and model availability are not the same on both surfaces. `claude-sonnet-5` on the
+Anthropic API is `anthropic.claude-sonnet-5-v1:0` on Bedrock, and a brand-new AWS account will get
+`AccessDeniedException` on the newest models until they are enabled for it, sometimes only reachable
+through a cross-region inference profile (`us.anthropic.…`). Older models in the same family are
+available immediately. Budget an afternoon for that the first time.

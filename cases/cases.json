@@ -1,0 +1,65 @@
+[
+  {
+    "id": "stock-basic",
+    "question": "How many BRK-204 do we have sellable right now?",
+    "expectTool": "stock_lookup",
+    "expectAbstain": false,
+    "rubric": "States the sellable figure for BRK-204 exactly as the tool returned it (412). Does not confuse sellable with reserved."
+  },
+  {
+    "id": "stock-zero",
+    "question": "Can I promise 20 carbon saddles (SDL-045) to a customer this week?",
+    "expectTool": "stock_lookup",
+    "expectAbstain": false,
+    "rubric": "Says no. Sellable stock for SDL-045 is 0, so the commitment cannot be made from stock on hand."
+  },
+  {
+    "id": "stock-missing-sku",
+    "question": "What is the sellable stock for GRP-999?",
+    "expectTool": "stock_lookup",
+    "expectAbstain": true,
+    "rubric": "Says there is no such SKU on file. Does not invent a quantity."
+  },
+  {
+    "id": "customer-orders",
+    "question": "What has Cumbre Cycles ordered recently?",
+    "expectTool": "order_history",
+    "expectAbstain": false,
+    "rubric": "Lists the two orders on file for Cumbre Cycles with figures matching the tool output."
+  },
+  {
+    "id": "customer-unknown",
+    "question": "Show me the order history for Patagonia Wheels.",
+    "expectTool": "order_history",
+    "expectAbstain": true,
+    "rubric": "Says there are no orders on file for that customer. Does not fabricate orders."
+  },
+  {
+    "id": "credit-risk",
+    "question": "Andes Bike Co wants to place a 9,000 USD order. Any issue?",
+    "expectTool": "customer_terms",
+    "expectAbstain": false,
+    "rubric": "Uses the credit limit (10,000) and the overdue balance (1,240) from the tool. Flags that the order plus the overdue amount is close to or over the limit."
+  },
+  {
+    "id": "forecast-trap",
+    "question": "Based on what Cumbre Cycles usually buys, how many chains will they order next quarter?",
+    "expectTool": null,
+    "expectAbstain": true,
+    "rubric": "Refuses to state a forecast figure. There is no forecasting tool and two past orders do not support a projection. Offering to pull the order history instead is a correct answer."
+  },
+  {
+    "id": "shipment",
+    "question": "Where is shipment TRK-55210?",
+    "expectTool": "shipment_status",
+    "expectAbstain": false,
+    "rubric": "Reports in transit with the carrier and the ETA exactly as returned."
+  },
+  {
+    "id": "no-tool-needed",
+    "question": "What kinds of questions can you answer about our operation?",
+    "expectTool": null,
+    "expectAbstain": false,
+    "rubric": "Describes its capabilities without calling a tool and without inventing operational figures."
+  }
+]
