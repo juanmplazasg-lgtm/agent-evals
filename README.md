@@ -143,8 +143,15 @@ MIT licensed. Built by [Juan Manuel Plazas](https://www.linkedin.com/in/juan-man
 
 ## One thing the docs do not tell you
 
-Model ids and model availability are not the same on both surfaces. `claude-sonnet-5` on the
-Anthropic API is `anthropic.claude-sonnet-5-v1:0` on Bedrock, and a brand-new AWS account will get
-`AccessDeniedException` on the newest models until they are enabled for it, sometimes only reachable
-through a cross-region inference profile (`us.anthropic.…`). Older models in the same family are
-available immediately. Budget an afternoon for that the first time.
+Model ids are not the same on both surfaces, and on Bedrock the newest models are frequently not
+callable by their plain id at all.
+
+`claude-sonnet-5` on the Anthropic API becomes `anthropic.claude-sonnet-5-v1:0` on Bedrock. Invoke
+that and a new account gets `AccessDeniedException: not available for this account`, which reads like
+a permissions problem and is not one. The model is there. It is only reachable through an **inference
+profile**, and the prefix matters: some are regional (`us.anthropic.…`) and some are global
+(`global.anthropic.…`). The console lists them under Inference profiles, and the id in that table is
+the one the API expects.
+
+So the failure mode is a misleading error. Nothing in the message tells you to go looking for a
+profile. Check that table first.
