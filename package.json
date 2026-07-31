@@ -9,8 +9,10 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@anthropic-ai/bedrock-sdk": "^0.32.0",
     "@anthropic-ai/sdk": "^0.115.0",
-    "@anthropic-ai/bedrock-sdk": "^0.32.0"
+    "@aws-sdk/client-bedrock": "^3.1099.0",
+    "@aws-sdk/client-bedrock-runtime": "^3.1099.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

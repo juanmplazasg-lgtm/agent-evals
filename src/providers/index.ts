@@ -20,7 +20,7 @@ export const PROVIDER: Provider =
 /** Model ids differ between the two surfaces. Keep the mapping in one place. */
 const MODELS: Record<Provider, string> = {
   anthropic: process.env.MODEL_ID ?? "claude-sonnet-5",
-  bedrock: process.env.MODEL_ID ?? "anthropic.claude-sonnet-5-v1:0",
+  bedrock: process.env.MODEL_ID ?? "global.anthropic.claude-sonnet-4-6",
 };
 
 export const MODEL = MODELS[PROVIDER];

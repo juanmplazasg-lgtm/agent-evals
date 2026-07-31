@@ -91,7 +91,7 @@ the provider is a config switch here rather than an assumption baked through the
 ```bash
 export MODEL_PROVIDER=bedrock
 export AWS_REGION=us-east-1
-export MODEL_ID=anthropic.claude-sonnet-5-v1:0   # optional
+export MODEL_ID=global.anthropic.claude-sonnet-5   # the inference profile id, not the model id
 # AWS credentials come from the standard chain: env, profile, or instance role
 npm run eval
 ```
@@ -100,6 +100,26 @@ The entire migration is in `src/providers/index.ts`: `AnthropicBedrock` in place
 credentials in place of an API key, and a different model id string. The message API is identical, so
 nothing downstream changes. The reports record which provider produced them, so you can compare the
 same suite across both.
+
+## The same suite on both providers
+
+Run once on each and the reports line up. This is the actual output from the two runs in
+`reports/`, one against the Anthropic API and one against Bedrock:
+
+|                | Anthropic API · sonnet-5 | Bedrock · sonnet-4-6 |
+|---|---|---|
+| tool_choice    | 9/9 | 9/9 |
+| grounded       | 8/9 | 8/9 |
+| abstain        | 9/9 | 8/9 |
+| judge          | 9/9 | 8/9 |
+| **cases fully passing** | **8/9** | **6/9** |
+
+**`credit-risk` fails on both, in exactly the same way**, with the same figure flagged at the same
+derivation depth. That is the useful kind of result: the failure belongs to the task, not to the
+model or the provider. It is the case worth designing around.
+
+The two that only fail on Bedrock are a weaker model, which is the comparison you actually wanted
+when you ran this.
 
 ## Layout
 
@@ -141,7 +161,16 @@ figure appears anywhere in this repository.
 
 MIT licensed. Built by [Juan Manuel Plazas](https://www.linkedin.com/in/juan-manuel-plazas-gomez/).
 
-## One thing the docs do not tell you
+## Two things the docs do not tell you
+
+**An inference profile listed as ACTIVE does not mean you can invoke it.** `ListInferenceProfiles`
+returned 22 Claude profiles on a new account, all `ACTIVE`, including Sonnet 5, Opus 5 and Fable 5.
+Invoking any of the generation-5 profiles returns `AccessDeniedException`. The 4.5 and 4.6 family
+works immediately. The profile is a routing construct that exists whether or not your account is
+entitled to the model behind it, so the status field tells you nothing about entitlement. Test with
+a real call before you build on the list.
+
+## And one more
 
 Model ids are not the same on both surfaces, and on Bedrock the newest models are frequently not
 callable by their plain id at all.
