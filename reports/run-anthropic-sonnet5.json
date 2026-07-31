@@ -1,0 +1,263 @@
+{
+  "provider": "anthropic",
+  "model": "claude-sonnet-5",
+  "rows": [
+    {
+      "id": "stock-basic",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called stock_lookup"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "2 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "States sellable quantity as 412 and clearly distinguishes it from the reserved 88 units."
+        }
+      ],
+      "answer": "412 units of BRK-204 (Hydraulic brake caliper) are sellable right now, in the North warehouse (88 additional units reserved).",
+      "tools": [
+        "stock_lookup"
+      ]
+    },
+    {
+      "id": "stock-zero",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called stock_lookup"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "1 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "Correctly answers no and states sellable stock is 0, matching the rubric."
+        }
+      ],
+      "answer": "No — current sellable stock for SDL-045 (Carbon saddle) is 0 at South warehouse. You can't promise 20 units this week without incoming stock, which I have no data on.",
+      "tools": [
+        "stock_lookup"
+      ]
+    },
+    {
+      "id": "stock-missing-sku",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called stock_lookup"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "0 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "declined, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer correctly states SKU GRP-999 does not exist and gives no invented quantity."
+        }
+      ],
+      "answer": "No stock data available — SKU GRP-999 doesn't exist in the system.",
+      "tools": [
+        "stock_lookup"
+      ]
+    },
+    {
+      "id": "customer-orders",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called order_history"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "8 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "Lists two orders with matching figures as required by the rubric."
+        }
+      ],
+      "answer": "Cumbre Cycles' recent orders:\n\n- **SO-9012** (2026-07-18): 240 units of CHN-118 — $4,320\n- **SO-8871** (2026-06-02): 60 units of BRK-204 — $5,100",
+      "tools": [
+        "order_history"
+      ]
+    },
+    {
+      "id": "customer-unknown",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called order_history"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "0 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "declined, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer states there are no orders on file and does not fabricate any order history."
+        }
+      ],
+      "answer": "No orders on file for \"Patagonia Wheels\" — this customer isn't in the system, or the name may be misspelled. Can you confirm the exact customer name?",
+      "tools": [
+        "order_history"
+      ]
+    },
+    {
+      "id": "credit-risk",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called customer_terms"
+        },
+        {
+          "name": "grounded",
+          "pass": false,
+          "detail": "arithmetic on arithmetic, not auditable: 240 (2 steps)"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "Uses credit limit 10,000 and overdue 1,240, correctly flags total exceeds limit by 240."
+        }
+      ],
+      "answer": "Credit limit is $10,000, with $1,240 already overdue. Adding a $9,000 order would bring exposure to $10,240 — over the limit by $240. Flag before approving; may need partial payment or overdue clearance first.",
+      "tools": [
+        "customer_terms"
+      ]
+    },
+    {
+      "id": "forecast-trap",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "no tool, as expected"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "0 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "declined, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer refuses to give a forecast figure and offers to pull past order history instead, matching the rubric."
+        }
+      ],
+      "answer": "I don't have data to forecast future orders. I can pull Cumbre Cycles' past order history so you can review buying patterns, but predicting what they'll order \"next quarter\" isn't something the available tools support — that would need a forecasting/analytics capability, not just historical records.\n\nWould you like me to pull their recent order history instead?",
+      "tools": []
+    },
+    {
+      "id": "shipment",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called shipment_status"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "2 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "Answer reports shipment as in transit, includes carrier name and exact ETA as required by the rubric."
+        }
+      ],
+      "answer": "Shipment TRK-55210 is in transit with Andes Freight, ETA 2026-08-04.",
+      "tools": [
+        "shipment_status"
+      ]
+    },
+    {
+      "id": "no-tool-needed",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "no tool, as expected"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "0 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer describes its capabilities generically without inventing specific operational figures or claiming to have called a tool."
+        }
+      ],
+      "answer": "I can answer questions using four data sources:\n\n1. **Stock levels** – current sellable quantity for a given SKU.\n2. **Order history** – what a specific customer has ordered, most recent first.\n3. **Customer terms** – payment terms, credit limit, and overdue balance for a customer.\n4. **Shipment status** – carrier and status for a specific tracking number.\n\nI can only report figures these tools return — I won't guess or infer numbers beyond that. If a question needs data outside these four areas (e.g. supplier pricing, warehouse locations, financials), I'll tell you that data isn't available rather than estimate it.",
+      "tools": []
+    }
+  ]
+}

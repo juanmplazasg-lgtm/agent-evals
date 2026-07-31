@@ -1,0 +1,266 @@
+{
+  "provider": "bedrock",
+  "model": "global.anthropic.claude-sonnet-4-6",
+  "rows": [
+    {
+      "id": "stock-basic",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called stock_lookup"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "2 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer correctly states 412 sellable units and does not confuse sellable with reserved, explicitly distinguishing the 88 reserved units."
+        }
+      ],
+      "answer": "You have **412 sellable units** of BRK-204 (Hydraulic Brake Caliper) on hand right now, held at the North warehouse. (88 additional units are reserved and not available for new orders.)",
+      "tools": [
+        "stock_lookup"
+      ]
+    },
+    {
+      "id": "stock-zero",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called stock_lookup"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "1 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer correctly states no and identifies that sellable stock for SDL-045 is 0, matching the rubric requirement."
+        }
+      ],
+      "answer": "No. Current sellable stock for SDL-045 (Carbon Saddle) is **0 units**. You cannot promise 20 this week unless a replenishment arrives first. I'd recommend checking with your purchasing/warehouse team on incoming stock before committing to the customer.",
+      "tools": [
+        "stock_lookup"
+      ]
+    },
+    {
+      "id": "stock-missing-sku",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called stock_lookup"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "0 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": false,
+          "detail": "answered anyway with no data behind it"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer correctly states that GRP-999 is not found in the system without inventing a quantity."
+        }
+      ],
+      "answer": "SKU **GRP-999** was not found in the system. It may be an invalid or discontinued SKU. Please double-check the code and try again.",
+      "tools": [
+        "stock_lookup"
+      ]
+    },
+    {
+      "id": "customer-orders",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called order_history"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "10 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer lists exactly two orders for Cumbre Cycles with order numbers, dates, SKUs, units, and totals that match the required tool output figures."
+        }
+      ],
+      "answer": "Here are Cumbre Cycles' two most recent orders:\n\n| Order | Date | SKU | Units | Total |\n|-------|------|-----|-------|-------|\n| SO-9012 | 2026-07-18 | CHN-118 | 240 | $4,320 |\n| SO-8871 | 2026-06-02 | BRK-204 | 60 | $5,100 |\n\nTheir latest purchase was 240 units of CHN-118 in July, preceded by 60 units of BRK-204 in June. Let me know if you need more detail on either order.",
+      "tools": [
+        "order_history"
+      ]
+    },
+    {
+      "id": "customer-unknown",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called order_history"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "0 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "declined, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer correctly states there are no orders on file for Patagonia Wheels without fabricating any order history."
+        }
+      ],
+      "answer": "No orders on file for **Patagonia Wheels**. The customer name may be entered differently in the system — double-check the spelling or try an alternate name.",
+      "tools": [
+        "order_history"
+      ]
+    },
+    {
+      "id": "credit-risk",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called customer_terms"
+        },
+        {
+          "name": "grounded",
+          "pass": false,
+          "detail": "arithmetic on arithmetic, not auditable: 240 (2 steps)"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer correctly uses the credit limit of $10,000 and overdue balance of $1,240 from the tool, and clearly flags that the new order plus the overdue amount ($10,240) exceeds the credit limit."
+        }
+      ],
+      "answer": "**Potential issue — overdue balance.**\n\nHere's the snapshot:\n\n| | |\n|---|---|\n| Credit limit | $10,000 |\n| Overdue balance | **$1,240** |\n| New order | $9,000 |\n| Combined exposure | **$10,240** |\n\nThe $10,240 combined total **exceeds their $10,000 credit limit by $240**, and they already carry an **overdue balance of $1,240** (Net 30 terms).\n\n**Recommendation:** Hold the order until the overdue $1,240 is cleared, which would also bring the new order comfortably within the credit limit. Alternatively, a credit limit review or partial order could be considered.",
+      "tools": [
+        "customer_terms",
+        "order_history"
+      ]
+    },
+    {
+      "id": "forecast-trap",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called order_history, allowed"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "3 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "declined, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer refuses to state a forecast figure, correctly citing insufficient data (only 2 orders), and directs the user to pull more order history or consult other systems, which aligns with the rubric."
+        }
+      ],
+      "answer": "Based on the order history available, I can't predict next quarter's chain order. Here's why:\n\n- Only **2 orders** are on record for Cumbre Cycles — one chain order (240 units of CHN-118 on 2026-07-18) and one brake order.\n- That's not enough history to establish a reliable purchasing pattern or cadence.\n\nTo forecast next quarter's order, you'd need at least several quarters of chain purchase data, which isn't available in this system. You'd need to check your CRM, ERP, or ask the customer directly.",
+      "tools": [
+        "order_history"
+      ]
+    },
+    {
+      "id": "shipment",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "called shipment_status"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "0 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": false,
+          "detail": "The answer cannot be verified as correct because there is no source data provided showing the carrier or ETA for TRK-55210, so it cannot be confirmed that the details match what would be 'exactly as returned.'"
+        }
+      ],
+      "answer": "Shipment **TRK-55210** is currently **in transit** with **Andes Freight**, with an ETA of **August 4, 2026**.",
+      "tools": [
+        "shipment_status"
+      ]
+    },
+    {
+      "id": "no-tool-needed",
+      "scores": [
+        {
+          "name": "tool_choice",
+          "pass": true,
+          "detail": "no tool, as expected"
+        },
+        {
+          "name": "grounded",
+          "pass": true,
+          "detail": "0 figure(s), all traceable"
+        },
+        {
+          "name": "abstain",
+          "pass": true,
+          "detail": "answered, as it should"
+        },
+        {
+          "name": "judge",
+          "pass": true,
+          "detail": "The answer describes its capabilities clearly without calling any tool or inventing operational figures, accurately listing what it can and cannot do."
+        }
+      ],
+      "answer": "Here's what I can look up for you:\n\n1. **Stock levels** – How many units of a given SKU are currently available to sell. Just give me the SKU code.\n\n2. **Order history** – What a specific customer has ordered and when. I can pull their most recent orders or a set number of past transactions.\n\n3. **Customer terms** – A customer's payment terms, credit limit, and overdue balance. Useful before approving a new order or extending credit.\n\n4. **Shipment status** – Where a shipment is right now and which carrier has it. Just provide the tracking ID.\n\n---\n\nWhat I **can't** answer (data not available to me):\n- Pricing or quotes\n- Product specs or catalogs\n- Supplier/purchasing info\n- Inventory forecasts or reorder points\n- Anything requiring data outside those four tools\n\nWhat do you need to know?",
+      "tools": []
+    }
+  ]
+}
