@@ -25,9 +25,10 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 RUN npm i --no-save tsx@4.19.2
 
+# The synthetic dataset is src/data.ts, so it arrives with the source. Only the
+# case file lives outside src, because it is the part meant to be edited.
 COPY --from=build /app/src ./src
 COPY cases ./cases
-COPY data ./data
 
 # Never run as root. The task writes only to /app/reports.
 RUN mkdir -p /app/reports && chown -R node:node /app
