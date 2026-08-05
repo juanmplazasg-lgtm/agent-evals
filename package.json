@@ -6,6 +6,7 @@
   "license": "MIT",
   "scripts": {
     "eval": "tsx src/runner.ts",
+    "validate": "tsx src/validate.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

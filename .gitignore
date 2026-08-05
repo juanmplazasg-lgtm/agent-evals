@@ -5,3 +5,5 @@ reports/*
 !reports/run-anthropic-sonnet5.json
 !reports/run-bedrock-sonnet46.json
 *.log
+infra/node_modules
+infra/cdk.out

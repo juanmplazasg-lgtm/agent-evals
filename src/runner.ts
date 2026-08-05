@@ -11,6 +11,16 @@ const selected = only ? cases.filter((c) => c.id === only) : cases;
 const G = "\x1b[32m", R = "\x1b[31m", D = "\x1b[2m", X = "\x1b[0m";
 const mark = (p: boolean) => (p ? `${G}pass${X}` : `${R}FAIL${X}`);
 
+/**
+ * Wiring check that costs nothing. The container smoke test in CI calls this:
+ * it proves the image starts, resolves its provider and can read the cases,
+ * without spending a token or needing a credential.
+ */
+if (process.argv.includes("--dry-run")) {
+  console.log(`agent-evals · provider=${PROVIDER} · model=${MODEL} · ${selected.length} case(s) loaded`);
+  process.exit(0);
+}
+
 const rows: { id: string; scores: Score[]; answer: string; tools: string[] }[] = [];
 
 console.log(`\nagent-evals · provider=${PROVIDER} · model=${MODEL} · ${selected.length} case(s)\n`);
