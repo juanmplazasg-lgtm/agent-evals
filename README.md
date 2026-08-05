@@ -121,6 +121,47 @@ model or the provider. It is the case worth designing around.
 The two that only fail on Bedrock are a weaker model, which is the comparison you actually wanted
 when you ran this.
 
+## Deploying it into the account that owns the model
+
+A laptop is the wrong place to run this for anyone who cares about the answer. `infra/` is a CDK
+stack that runs the suite as a Fargate task inside the AWS account that owns the Bedrock entitlement.
+
+```bash
+cd infra && npm install
+npx cdk deploy                      # CDK builds the Dockerfile and pushes it
+npx cdk deploy -c schedule=weekly   # and runs it every Monday
+```
+
+The compute is beside the point. What this buys is the deployment shape a regulated customer needs: the model call
+never leaves their account, **the container carries no credential at all**, and the whole arrangement
+is a file someone else can read, diff and destroy. On Bedrock the ECS task role *is* the credential,
+which is the difference between shipping an eval suite and shipping an API key.
+
+Four decisions in that stack are worth arguing about, so they are written down where they are made:
+
+**No NAT gateway.** A NAT gateway costs about USD 32 a month before a byte moves through it, and this
+task talks to one endpoint for two minutes. It runs in a public subnet with no inbound rule instead.
+The trade-off is stated rather than hidden: if a customer cannot accept a public IP, the honest fix is
+a PrivateLink endpoint for Bedrock rather than a NAT gateway.
+
+**The task role names the models.** Development ran on `AmazonBedrockFullAccess`, which is fine on a
+laptop and wrong here. The task can invoke the Claude models the suite names and nothing else. The
+grant covers both the inference profile and the foundation models it resolves to, because granting
+only the profile returns `AccessDenied` with a message that points at neither. That one cost an
+afternoon.
+
+**Half a vCPU, on Graviton.** The suite spends its time waiting on a model rather than computing.
+Four times the CPU waits at exactly the same speed and bills four times as much.
+
+**The schedule is off by default.** A scheduled run bills a model whether or not anyone reads the
+result. It is one flag away for the case that justifies it, which is that the models behind an
+inference profile change under you, and a suite that runs only when you remember it will not tell you
+when they did.
+
+CI runs the cheap checks on every push: typecheck, case-file validation, and a container build whose
+smoke test starts the image and asks it to report its provider without spending a token. The suite
+itself runs on demand, against Bedrock, through OIDC rather than a stored AWS key.
+
 ## Layout
 
 ```
@@ -129,7 +170,11 @@ src/agent.ts     a minimal tool-use loop. The harness is the product, not this
 src/tools.ts     four deterministic tools over synthetic data
 src/evals/       the four checks
 src/runner.ts    runs the suite, prints a summary, writes a JSON report
+src/validate.ts  checks the case file without calling a model
 cases/cases.json the eval set
+Dockerfile       multi-stage, non-root, no secret baked in
+infra/           CDK stack: Fargate task, scoped IAM, optional weekly run
+.github/         typecheck, validate, container build on every push
 ```
 
 ## Adding a case
